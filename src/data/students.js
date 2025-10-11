@@ -18,7 +18,7 @@ export const students = [
     course: "Electrical Engineering",
     semester: "6th",
     gpa: "3.9",
-    image: "https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=400&h=400&fit=crop&crop=face",
+    image: "https://images.unsplash.com/photo-1494790108755-2616b612b786?w=400&h=400&fit=crop&crop=face",
     joinDate: "2022-09-01",
   },
   {
@@ -42,5 +42,27 @@ export const students = [
     gpa: "3.7",
     image: "https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=400&h=400&fit=crop&crop=face",
     joinDate: "2021-09-01",
+  },
+  {
+    id: 5,
+    name: "David Wilson",
+    email: "david.wilson@example.com",
+    phone: "+1234567894",
+    course: "Computer Science",
+    semester: "3rd",
+    gpa: "3.5",
+    image: "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=400&h=400&fit=crop&crop=face",
+    joinDate: "2023-09-01",
+  },
+  {
+    id: 6,
+    name: "Lisa Brown",
+    email: "lisa.brown@example.com",
+    phone: "+1234567895",
+    course: "Electrical Engineering",
+    semester: "5th",
+    gpa: "3.8",
+    image: "https://images.unsplash.com/photo-1544005313-94ddf0286df2?w=400&h=400&fit=crop&crop=face",
+    joinDate: "2022-09-01",
   }
 ];

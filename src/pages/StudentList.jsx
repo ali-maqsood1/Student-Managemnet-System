@@ -1,15 +1,35 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { students } from '../data/students';
+import { students as initialStudents } from '../data/students';
 import Footer from '../components/Footer';
 import StudentCard from '../components/StudentCard';
 
 const StudentList = () => {
   const navigate = useNavigate();
+  const [students, setStudents] = useState(initialStudents);
+  const [searchTerm, setSearchTerm] = useState('');
+  const [courseFilter, setCourseFilter] = useState('');
 
   const handleStudentClick = (student) => {
     navigate(`/student/${student.id}`);
   };
+
+  const handleDeleteStudent = (studentId) => {
+    if (window.confirm('Are you sure you want to delete this student?')) {
+      setStudents(students.filter(student => student.id !== studentId));
+    }
+  };
+
+  // Filter students based on search and filters
+  const filteredStudents = students.filter(student => {
+    const matchesSearch = student.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
+                         student.email.toLowerCase().includes(searchTerm.toLowerCase()) ||
+                         student.course.toLowerCase().includes(searchTerm.toLowerCase());
+    
+    const matchesCourse = courseFilter === '' || student.course === courseFilter;
+    
+    return matchesSearch && matchesCourse;
+  });
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-dark-bg via-gray-900 to-dark-bg">
@@ -28,14 +48,6 @@ const StudentList = () => {
               <div className="w-24 h-1 bg-gradient-to-r from-primary-green to-light-green mx-auto mt-4 rounded-full"></div>
             </div>
 
-            {/* Stats */}
-            <div className="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
-              <StatCard number={students.length} label="Total Students" />
-              <StatCard number={students.filter(s => s.status === 'Active').length} label="Active Students" />
-              <StatCard number={students.filter(s => s.status === 'Graduated').length} label="Graduated" />
-              <StatCard number="4.0" label="Average GPA" />
-            </div>
-
             {/* Search and Filter Bar */}
             <div className="bg-card-bg/50 backdrop-blur-lg rounded-2xl p-6 border border-gray-800 mb-8">
               <div className="flex flex-col md:flex-row gap-4">
@@ -43,10 +55,16 @@ const StudentList = () => {
                   <input 
                     type="text"
                     placeholder="Search students by name, course, or email..."
+                    value={searchTerm}
+                    onChange={(e) => setSearchTerm(e.target.value)}
                     className="w-full px-4 py-3 bg-gray-900 border border-gray-700 rounded-xl text-white placeholder-gray-400 focus:outline-none focus:border-primary-green transition-colors"
                   />
                 </div>
-                <select className="px-4 py-3 bg-gray-900 border border-gray-700 rounded-xl text-white focus:outline-none focus:border-primary-green transition-colors">
+                <select 
+                  value={courseFilter}
+                  onChange={(e) => setCourseFilter(e.target.value)}
+                  className="px-4 py-3 bg-gray-900 border border-gray-700 rounded-xl text-white focus:outline-none focus:border-primary-green transition-colors"
+                >
                   <option value="">All Courses</option>
                   <option value="Computer Science">Computer Science</option>
                   <option value="Electrical Engineering">Electrical Engineering</option>
@@ -58,13 +76,29 @@ const StudentList = () => {
 
             {/* Students Grid */}
             <div className="grid grid-cols-1 gap-6">
-              {students.map(student => (
-                <StudentCard 
-                  key={student.id} 
-                  student={student} 
-                  onClick={handleStudentClick}
-                />
-              ))}
+              {filteredStudents.length > 0 ? (
+                filteredStudents.map(student => (
+                  <StudentCard 
+                    key={student.id} 
+                    student={student} 
+                    onClick={handleStudentClick}
+                    onDelete={handleDeleteStudent}
+                  />
+                ))
+              ) : (
+                <div className="text-center py-12">
+                  <div className="text-gray-400 text-xl">No students found matching your criteria.</div>
+                  <button 
+                    onClick={() => {
+                      setSearchTerm('');
+                      setCourseFilter('');
+                    }}
+                    className="mt-4 px-6 py-2 bg-primary-green text-white rounded-xl hover:bg-dark-green transition-colors"
+                  >
+                    Clear Filters
+                  </button>
+                </div>
+              )}
             </div>
           </div>
         </main>
@@ -75,6 +109,7 @@ const StudentList = () => {
   );
 };
 
+// Add the StatCard component
 const StatCard = ({ number, label }) => (
   <div className="bg-card-bg/50 backdrop-blur-lg rounded-2xl p-6 border border-gray-800 text-center hover:border-primary-green/50 transition-colors">
     <div className="text-3xl font-bold text-primary-green glow-green-sm">{number}</div>
